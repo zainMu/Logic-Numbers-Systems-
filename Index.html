@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>الأنظمة العددية — التصميم المنطقي</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3efff;--card:#fff;--ink:#1d1550;--mut:#6a62a0;--line:#e0d9ff;--b2:#0fb5a4;--b8:#f5a524;--b10:#2f8cff;--b16:#ff5a6e;--ok:#17a863;--bad:#e5384f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#150f38;--card:#211a52;--ink:#f4f0ff;--mut:#a89fe0;--line:#3a3080}}
+:root[data-theme="dark"]{--bg:#150f38;--card:#211a52;--ink:#f4f0ff;--mut:#a89fe0;--line:#3a3080}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Tajawal",system-ui,sans-serif;line-height:1.8;font-size:16px}
+main{max-width:640px;margin:0 auto;padding:16px 14px 60px}
+.hero{background:linear-gradient(135deg,#6a3df0,#ff5a6e 70%,#f5a524);color:#fff;border-radius:24px;padding:26px 20px;text-align:center}
+.hero h1{margin:0 0 4px;font-size:28px;font-weight:800}
+.hero p{margin:0;opacity:.92;font-size:15px}
+.bases{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
+.bases div{background:rgba(255,255,255,.2);border-radius:16px;padding:8px 2px;font-size:12px}
+.bases b{display:block;font-size:26px;line-height:1.2}
+h2{font-size:21px;margin:34px 0 10px;font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:10px 0}
+.card h3{margin:0 0 6px;font-size:17px}
+.m{color:var(--mut);font-size:14px}
+.ltr{direction:ltr;unicode-bidi:isolate;text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace}
+.pill{display:inline-block;padding:1px 10px;border-radius:99px;color:#fff;font-weight:700;font-size:13px}
+.t2{background:var(--b2)}.t8{background:var(--b8)}.t10{background:var(--b10)}.t16{background:var(--b16)}
+input,select{font:inherit;width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--b10);outline-offset:1px}
+.row{display:flex;gap:8px;margin:8px 0}
+.row>*{flex:1}
+.out{display:grid;gap:8px;margin-top:10px}
+.out div{border-radius:14px;padding:10px 14px;color:#fff;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.out span.ltr{font-size:17px;word-break:break-all}
+.steps{background:var(--bg);border-radius:14px;padding:10px 14px;margin-top:10px;font-size:15px}
+.steps div{padding:2px 0}
+.res{font-weight:800;color:var(--b2);font-size:19px}
+.err{color:var(--bad);font-weight:700;margin-top:8px}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:11px 16px;font-weight:700;color:#fff;background:#6a3df0}
+button.alt{background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.rev{width:100%;text-align:right;background:var(--bg);color:var(--ink);border:2px dashed var(--line);margin-top:8px}
+.rev.open{border-style:solid;border-color:var(--ok);background:var(--card)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.tabs button{flex:none;background:var(--card);color:var(--ink);border:2px solid var(--line);padding:6px 14px}
+.tabs button.on{background:#6a3df0;color:#fff;border-color:#6a3df0}
+.grp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.grp b{background:var(--b8);color:#fff;border-radius:10px;padding:4px 12px;font-size:20px}
+.grp.h b{background:var(--b16)}
+.q{font-size:18px;font-weight:700;margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:right;margin:8px 0;background:var(--bg);color:var(--ink);border:2px solid var(--line);font-size:17px}
+.opt.good{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:12px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--b2),var(--b10));width:0;transition:width .3s}
+.fb{margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--bg)}
+.warn{border-right:5px solid var(--b16)}
+.warn p{margin:6px 0}
+.score{font-size:46px;font-weight:800;text-align:center;color:var(--b10)}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+
+<div class="hero">
+  <h1>الأنظمة العددية</h1>
+  <p>التصميم المنطقي — المحاضرة ١ — د. حيدر أحمد عبدالمحسن</p>
+  <div class="bases">
+    <div><b>2</b>ثنائي</div><div><b>8</b>ثماني</div><div><b>10</b>عشري</div><div><b>16</b>سداسي عشري</div>
+  </div>
+</div>
+
+<h2>١) ما هو النظام العددي؟</h2>
+<div class="card">
+  <p style="margin:0">النظام العددي هو طريقة لكتابة الأرقام باستخدام رموز محددة. كل نظام له <b>أساس (Base / Radix)</b> يحدد عدد الرموز المسموحة.</p>
+</div>
+<div class="card"><h3><span class="pill t2">ثنائي · أساس 2</span></h3><span class="ltr">0 , 1</span><div class="m">الدوائر الرقمية لها حالتان فقط (جهد منخفض / عالٍ)، لذلك الثنائي موثوق ومقاوم للضوضاء.</div></div>
+<div class="card"><h3><span class="pill t8">ثماني · أساس 8</span></h3><span class="ltr">0 – 7</span><div class="m">كل خانة ثمانية = 3 بتات بالضبط، فيسهل التحويل من الثنائي.</div></div>
+<div class="card"><h3><span class="pill t10">عشري · أساس 10</span></h3><span class="ltr">0 – 9</span><div class="m">النظام الذي نستخدمه يومياً.</div></div>
+<div class="card"><h3><span class="pill t16">سداسي عشري · أساس 16</span></h3><span class="ltr">0 – 9 , A – F</span><div class="m">كل خانة = 4 بتات (nibble)، والبايت = خانتان دائماً.</div></div>
+
+<h2>٢) مُحوّل سريع من العشري</h2>
+<div class="card">
+  <div class="m">اكتب عدداً صحيحاً عشرياً وشاهد تمثيله في بقية الأنظمة.</div>
+  <input id="dec" class="ltr" type="number" inputmode="numeric" min="0" placeholder="مثال: 147" value="147">
+  <div class="out">
+    <div style="background:var(--b2)">ثنائي <span class="ltr" id="o2"></span></div>
+    <div style="background:var(--b8)">ثماني <span class="ltr" id="o8"></span></div>
+    <div style="background:var(--b16)">سداسي عشري <span class="ltr" id="o16"></span></div>
+  </div>
+</div>
+
+<h2>٣) التمثيل الموضعي (Positional)</h2>
+<div class="card">
+  <p style="margin:0 0 6px">قيمة الرقم تعتمد على <b>موقعه</b>. كل خانة تُضرب في الأساس مرفوعاً لقوة تساوي موقعها:</p>
+  <div class="ltr" style="font-size:17px">953.78₁₀ = 9×10² + 5×10¹ + 3×10⁰ + 7×10⁻¹ + 8×10⁻²</div>
+  <div class="m" style="margin-top:8px">• يمين الفاصلة: القوى 0، 1، 2… (أول خانة من اليمين = ⁰)<br>• يسار الفاصلة: القوى السالبة -1، -2…</div>
+</div>
+<div class="card">
+  <h3>القانون العام (Power Series)</h3>
+  <div class="ltr" style="font-size:17px">N = Σ aᵢ × Rⁱ</div>
+  <div class="m">aᵢ = الرقم في الخانة i، و R = الأساس، وتكون 0 ≤ aᵢ ≤ R−1.</div>
+</div>
+
+<h2>٤) حوّل أي نظام إلى عشري</h2>
+<div class="card">
+  <div class="m">اختر الأساس واكتب العدد (يمكن وجود فاصلة عشرية). سيظهر الحل خطوة بخطوة.</div>
+  <div class="row">
+    <select id="base" aria-label="الأساس">
+      <option value="2">أساس 2</option><option value="3">أساس 3</option><option value="4">أساس 4</option><option value="5">أساس 5</option><option value="7">أساس 7</option><option value="8" selected>أساس 8</option><option value="9">أساس 9</option><option value="11">أساس 11</option><option value="16">أساس 16</option>
+    </select>
+    <input id="num" class="ltr" value="147.3" aria-label="العدد" autocapitalize="characters">
+  </div>
+  <div id="conv"></div>
+</div>
+
+<h2>٥) أمثلة محلولة</h2>
+<div class="card">
+  <h3>(2F.8)₁₆ = ؟</h3>
+  <button class="rev" data-a="<div class='ltr'>2×16¹ = 32<br>F(=15)×16⁰ = 15<br>8×16⁻¹ = 0.5</div><b>المجموع = 47.5₁₀</b>">اضغط لإظهار الحل</button>
+</div>
+<div class="card">
+  <h3>(1011.11)₂ = ؟</h3>
+  <button class="rev" data-a="<div class='ltr'>8 + 0 + 2 + 1 + ½ + ¼</div><b>= 11.75₁₀</b>">اضغط لإظهار الحل</button>
+</div>
+<div class="card">
+  <h3>(147.3)₈ = ؟</h3>
+  <button class="rev" data-a="<div class='ltr'>1×8² + 4×8¹ + 7×8⁰ + 3×8⁻¹<br>= 64 + 32 + 7 + 0.375</div><b>= 103.375₁₀</b>">اضغط لإظهار الحل</button>
+</div>
+
+<h2>٦) سحر التجميع: الثنائي ↔ ثماني وسداسي عشري</h2>
+<div class="card">
+  <div class="tabs" id="gtabs"><button class="on" data-g="4">سداسي عشري (4 بتات)</button><button data-g="3">ثماني (3 بتات)</button></div>
+  <input id="bin" class="ltr" inputmode="numeric" value="10110110" aria-label="عدد ثنائي">
+  <div id="grp"></div>
+</div>
+
+<h2>٧) السعة والوحدات</h2>
+<div class="card">
+  <p style="margin:0">بـ <b>n</b> خانة في أساس R يمكنك تمثيل <b class="ltr">Rⁿ</b> قيمة، من 0 إلى <b class="ltr">Rⁿ − 1</b>.</p>
+  <div class="m">مثال: 8 بتات ← 2⁸ = 256 قيمة (0 إلى 255).</div>
+  <div class="row" style="margin-top:12px"><input id="nb" type="number" inputmode="numeric" class="ltr" min="1" max="32" value="8" aria-label="عدد البتات"></div>
+  <div id="cap" class="res"></div>
+  <div class="m" style="margin-top:8px">nibble = 4 بت · byte = 8 بت · KB = 2¹⁰ بايت · MB = 2²⁰ بايت</div>
+  <div class="ltr m" style="margin-top:6px">2⁰=1 · 2¹=2 · 2²=4 · 2³=8 · 2⁴=16 · 2⁵=32 · 2⁶=64 · 2⁷=128 · 2⁸=256 · 2⁹=512 · 2¹⁰=1024 · 2¹⁶=65536</div>
+</div>
+
+<h2>٨) أين نستخدمها؟</h2>
+<div class="card"><h3><span class="pill t10">IPv4</span></h3><span class="ltr">192.168.1.1</span><div class="m">أربعة بايتات بالعشري، 192 = 11000000 بالثنائي.</div></div>
+<div class="card"><h3><span class="pill t8">لون ويب</span></h3><span class="ltr">#FF8800</span><div class="m">أزواج سداسية للأحمر والأخضر والأزرق: FF = 255، 88 = 136، 00 = 0.</div></div>
+<div class="card"><h3><span class="pill t16">عنوان ذاكرة</span></h3><span class="ltr">0x7FFF</span><div class="m">السداسي عشري يختصر العناوين الثنائية الطويلة.</div></div>
+
+<h2>٩) أخطاء شائعة</h2>
+<div class="card warn">
+  <p>⚠️ استخدام رقم غير مسموح في الأساس، مثل (243.01)₄ خطأ لأن 4 ليست رقماً في الأساس 4.</p>
+  <p>⚠️ نسيان القوى السالبة بعد الفاصلة (R⁻¹، R⁻²…).</p>
+  <p>⚠️ إعطاء أول خانة صحيحة من اليمين وزن R¹ بدل R⁰.</p>
+  <p>⚠️ استخدام الحروف A–F في أساس غير 16 (أو أكبر من 10).</p>
+  <div class="m">طرق كتابة الأساس: (1011)₂ أو 0b1011 أو 1011b — وكذلك (2F)₁₆ أو 0x2F أو 2Fh.</div>
+</div>
+
+<h2>١٠) اختبر نفسك</h2>
+<div class="card" id="quiz"></div>
+
+<h2>الخلاصة</h2>
+<div class="card">
+  <p style="margin:0">١. كل رقم يُضرب في قوة الأساس حسب موقعه.<br>٢. القانون: N = Σ aᵢ × Rⁱ (قوى موجبة وسالبة).<br>٣. أي نظام ← عشري: وسّع بالقوى ثم اجمع.<br>٤. 3 بتات = خانة ثمانية، 4 بتات = خانة سداسية عشرية.</div>
+</div>
+<p class="m" style="text-align:center">المرجع: Floyd, Digital Fundamentals, Pearson, 2015</p>
+
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var SUP={"0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","-":"⁻"};
+function sup(n){return String(n).split("").map(function(c){return SUP[c]}).join("")}
+function fmt(x){return String(+x.toFixed(6))}
+
+/* converter */
+function conv10(){
+  var v=parseInt($("dec").value,10);
+  if(isNaN(v)||v<0){$("o2").textContent=$("o8").textContent=$("o16").textContent="—";return}
+  $("o2").textContent=v.toString(2);$("o8").textContent=v.toString(8);$("o16").textContent=v.toString(16).toUpperCase();
+}
+$("dec").addEventListener("input",conv10);conv10();
+
+/* any base to decimal */
+function toDec(){
+  var b=+$("base").value,s=$("num").value.trim().toUpperCase(),box=$("conv");
+  if(!s){box.innerHTML="";return}
+  if(!/^[0-9A-F]+(\.[0-9A-F]+)?$/.test(s)){box.innerHTML='<div class="err">اكتب أرقاماً أو حروف A–F فقط.</div>';return}
+  var parts=s.split("."),ip=parts[0],fp=parts[1]||"",all=ip+fp,i;
+  for(i=0;i<all.length;i++){var d=parseInt(all[i],16);if(d>=b){box.innerHTML='<div class="err">الرقم «'+all[i]+'» غير مسموح في الأساس '+b+' (المسموح: 0 إلى '+(b-1).toString(16).toUpperCase()+').</div>';return}}
+  var terms=[],vals=[],tot=0,p;
+  for(i=0;i<ip.length;i++){p=ip.length-1-i;var d1=parseInt(ip[i],16),v1=d1*Math.pow(b,p);tot+=v1;terms.push(ip[i]+"×"+b+sup(p));vals.push(fmt(v1))}
+  for(i=0;i<fp.length;i++){p=-(i+1);var d2=parseInt(fp[i],16),v2=d2*Math.pow(b,p);tot+=v2;terms.push(fp[i]+"×"+b+sup(p));vals.push(fmt(v2))}
+  box.innerHTML='<div class="steps"><div class="ltr">'+terms.join(" + ")+'</div><div class="ltr">= '+vals.join(" + ")+'</div></div><div class="res ltr" style="margin-top:8px">('+s+')<sub>'+b+'</sub> = ('+fmt(tot)+')<sub>10</sub></div>';
+}
+$("base").addEventListener("change",toDec);$("num").addEventListener("input",toDec);toDec();
+
+/* reveal */
+document.querySelectorAll(".rev").forEach(function(b){
+  var q=b.textContent;
+  b.addEventListener("click",function(){
+    var o=b.classList.toggle("open");
+    b.innerHTML=o?b.getAttribute("data-a"):q;
+  });
+});
+
+/* grouping */
+var g=4;
+function grp(){
+  var s=$("bin").value.replace(/[^01]/g,"");
+  if(!s){$("grp").innerHTML="";return}
+  while(s.length%g)s="0"+s;
+  var out=[],res=[];
+  for(var i=0;i<s.length;i+=g){var c=s.slice(i,i+g);out.push(c);res.push(parseInt(c,2).toString(16).toUpperCase())}
+  $("grp").innerHTML='<div class="grp ltr '+(g==4?'h':'')+'">'+out.map(function(c){return"<b>"+c+"</b>"}).join("")+'</div><div class="grp ltr '+(g==4?'h':'')+'">'+res.map(function(c){return"<b>"+c+"</b>"}).join("")+'</div><div class="m" style="text-align:center">قسّم من اليمين كل '+g+' بتات ← خانة '+(g==4?'سداسية عشرية':'ثمانية')+' (أضفنا أصفاراً لليسار عند الحاجة)</div>';
+}
+$("bin").addEventListener("input",grp);
+$("gtabs").addEventListener("click",function(e){
+  var t=e.target.closest("button");if(!t)return;
+  g=+t.getAttribute("data-g");
+  this.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x===t)});grp();
+});grp();
+
+/* capacity */
+function cap(){
+  var n=Math.max(1,Math.min(32,parseInt($("nb").value,10)||1));
+  var v=Math.pow(2,n);
+  $("cap").className="res ltr";
+  $("cap").textContent="2"+sup(n)+" = "+v.toLocaleString("en")+" values (0 → "+(v-1).toLocaleString("en")+")";
+}
+$("nb").addEventListener("input",cap);cap();
+
+/* quiz */
+var Q=[
+ {q:"أي عبارة صحيحة عن (243.01)₄ ؟",o:["رقم صحيح في الأساس 4","غير صحيح لأن 4 ليس رقماً مسموحاً في الأساس 4","غير صحيح لوجود الفاصلة","صحيح لكنه كسري فقط"],a:1,e:"في الأساس 4 الأرقام المسموحة 0 إلى 3 فقط."},
+ {q:"(101.01)₂ = ؟",o:["4.25","5.25","5.5","6.25"],a:1,e:"4 + 0 + 1 + 0 + 0.25 = 5.25"},
+ {q:"(3C)₁₆ = ؟",o:["48","62","60","15"],a:2,e:"3×16 + 12×1 = 48 + 12 = 60"},
+ {q:"(47.2)₈ = ؟",o:["39.25","47.2","38.25","39.5"],a:0,e:"4×8 + 7 + 2×8⁻¹ = 32 + 7 + 0.25 = 39.25"},
+ {q:"كم قيمة مختلفة يمكن تمثيلها بـ 8 بتات؟",o:["128","255","256","512"],a:2,e:"2⁸ = 256 قيمة (من 0 إلى 255)."},
+ {q:"كم بتاً تقابل خانة سداسية عشرية واحدة؟",o:["2","3","4","8"],a:2,e:"الخانة السداسية = 4 بتات (nibble)، والثمانية = 3 بتات."},
+ {q:"ما قيمة 1011 0110 بالسداسي عشري؟",o:["A5","B6","C6","B5"],a:1,e:"1011 = B و 0110 = 6 فتكون B6."},
+ {q:"أوجد الأساس r في: (365)ᵣ = (194)₁₀",o:["6","7","8","9"],a:1,e:"r=7: 3×49 + 6×7 + 5 = 147 + 42 + 5 = 194"},
+ {q:"ما وزن أول خانة صحيحة من اليمين في أي نظام؟",o:["R¹","R⁻¹","R⁰","R²"],a:2,e:"أول خانة صحيحة وزنها R⁰ = 1 (خطأ شائع أن نعطيها R¹)."},
+ {q:"أي نظام يعتمد على حالتين كهربائيتين (منخفض / عالٍ)؟",o:["الثنائي","الثماني","العشري","الأساس 16"],a:0,e:"الدوائر الرقمية لها حالتان مستقرتان، لذا يناسبها الثنائي."}
+];
+var qi=0,sc=0,box=$("quiz");
+function show(){
+  if(qi>=Q.length){
+    var pct=Math.round(sc/Q.length*100);
+    box.innerHTML='<div class="score">'+sc+' / '+Q.length+'</div><p style="text-align:center;margin:0 0 12px">'+(pct>=80?'ممتاز! أنت متمكن من المحاضرة 🌟':pct>=50?'جيد، راجع الأخطاء وأعد المحاولة 💪':'راجع الأقسام أعلاه وجرّب مرة ثانية 📚')+'</p><button style="width:100%" id="again">إعادة الاختبار</button>';
+    $("again").onclick=function(){qi=0;sc=0;show()};return;
+  }
+  var x=Q[qi];
+  box.innerHTML='<div class="bar"><i style="width:'+(qi/Q.length*100)+'%"></i></div><div class="m">السؤال '+(qi+1)+' من '+Q.length+'</div><div class="q">'+x.q+'</div>'+x.o.map(function(t,i){return'<button class="opt" data-i="'+i+'">'+t+'</button>'}).join("")+'<div id="fb"></div>';
+  box.querySelectorAll(".opt").forEach(function(b){
+    b.onclick=function(){
+      var i=+b.getAttribute("data-i"),all=box.querySelectorAll(".opt");
+      all.forEach(function(o){o.disabled=true});
+      all[x.a].classList.add("good");
+      if(i===x.a){sc++}else{b.classList.add("bad")}
+      $("fb").innerHTML='<div class="fb">'+(i===x.a?'✅ إجابة صحيحة. ':'❌ إجابة خاطئة. ')+x.e+'</div><button style="width:100%;margin-top:10px" id="nx">'+(qi===Q.length-1?'عرض النتيجة':'السؤال التالي')+'</button>';
+      $("nx").onclick=function(){qi++;show()};
+    };
+  });
+}
+show();
+})();
+</script>
+</body>
+</html>
